@@ -389,3 +389,24 @@ body,
   --color-highlight: var(--theme-dark-soft);
   --color-highlight-foreground: #ffffff;
 }
+
+@keyframes progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.progress-slide {
+  animation: progress-slide 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-slide {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}

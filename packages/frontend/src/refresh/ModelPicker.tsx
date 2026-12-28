@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getRayfinClient } from '@/lib/rayfin-client';
 
 import { Dropdown } from './Dropdown';
+import { ProgressBar } from './Loading';
 import { Button, Card, ErrorText } from './ui';
 
 export interface Item {
@@ -106,12 +107,12 @@ export function ModelPicker({
           placeholder="Select a workspace"
           hint={
             workspaces.loading
-              ? 'Loading workspaces…'
+              ? undefined
               : `${workspaces.items.length} workspaces`
           }
           options={workspaces.items.map(toOption)}
           value={workspaceId}
-          disabled={workspaces.loading}
+          loading={workspaces.loading}
           onChange={chooseWorkspace}
         />
         <Dropdown
@@ -119,17 +120,22 @@ export function ModelPicker({
           placeholder="Select a semantic model"
           hint={
             models.loading
-              ? 'Loading models…'
+              ? undefined
               : workspaceId
                 ? `${models.items.length} models in this workspace`
                 : 'Choose a workspace first'
           }
           options={models.items.map(toOption)}
           value={modelId}
-          disabled={!workspaceId || models.loading}
+          disabled={!workspaceId}
+          loading={models.loading}
           onChange={chooseModel}
         />
       </div>
+      {workspaces.loading && <ProgressBar label="Loading workspaces" />}
+      {models.loading && (
+        <ProgressBar key={workspaceId} label="Loading semantic models" />
+      )}
       <ErrorText>{workspaces.error || models.error}</ErrorText>
       {workspaces.error && (
         <Button

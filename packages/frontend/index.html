@@ -10,7 +10,31 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app has signed in and rendered. -->
+      <style>
+        .boot {
+          width: 32px;
+          height: 32px;
+          margin: 40vh auto 0;
+          border: 3px solid #d1d1d1;
+          border-top-color: #0078d4;
+          border-radius: 50%;
+          animation: boot 0.8s linear infinite;
+        }
+        @keyframes boot {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .boot {
+            animation: none;
+          }
+        }
+      </style>
+      <div class="boot" role="status" aria-label="Loading the app"></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

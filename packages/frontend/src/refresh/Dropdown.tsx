@@ -3,6 +3,7 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { Spinner } from './Loading';
 import { control } from './ui';
 
 export interface Option {
@@ -19,6 +20,7 @@ export function Dropdown({
   options,
   value,
   disabled = false,
+  loading = false,
   onChange,
 }: {
   label: string;
@@ -28,6 +30,7 @@ export function Dropdown({
   options: Option[];
   value: string;
   disabled?: boolean;
+  loading?: boolean;
   onChange: (value: string) => void;
 }) {
   const id = useId();
@@ -111,7 +114,8 @@ export function Dropdown({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-labelledby={`${id}-label ${id}-value`}
-          disabled={disabled}
+          disabled={disabled || loading}
+          aria-busy={loading || undefined}
           onClick={() => (open ? setOpen(false) : show())}
         >
           <span
@@ -120,7 +124,11 @@ export function Dropdown({
           >
             {selected?.label ?? placeholder}
           </span>
-          <ChevronDown aria-hidden className="icon-size-200 shrink-0" />
+          {loading ? (
+            <Spinner />
+          ) : (
+            <ChevronDown aria-hidden className="icon-size-200 shrink-0" />
+          )}
         </button>
         {open && (
           // preventDefault keeps focus in the filter box while clicking.

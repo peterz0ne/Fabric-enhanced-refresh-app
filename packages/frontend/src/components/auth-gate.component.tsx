@@ -8,6 +8,7 @@
 import { type ReactNode } from 'react';
 
 import { useAuth } from '@/hooks/auth.context';
+import { Spinner } from '@/refresh/Loading';
 
 interface AuthGateProps {
   children: ReactNode;
@@ -28,7 +29,8 @@ export function AuthGate({ children }: AuthGateProps) {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-sm text-muted-foreground">
+        <div className="flex items-center gap-200 text-sm text-muted-foreground">
+          <Spinner />
           Connecting to Fabric…
         </div>
       </div>
@@ -132,10 +134,11 @@ export function AuthGate({ children }: AuthGateProps) {
           )}
           <button
             type="button"
-            className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-200 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isSigningIn}
             onClick={() => void signIn()}
           >
+            {isSigningIn && <Spinner />}
             {isSigningIn
               ? 'Signing in…'
               : error

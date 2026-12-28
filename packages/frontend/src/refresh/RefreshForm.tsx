@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getRayfinClient } from '@/lib/rayfin-client';
 
 import { Dropdown } from './Dropdown';
+import { ProgressBar } from './Loading';
 import type { Target } from './ModelPicker';
 import {
   DEFAULT_FORM,
@@ -21,7 +22,8 @@ export function RefreshForm({
 }) {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [tables, setTables] = useState<string[]>([]);
-  const [tableNote, setTableNote] = useState('Loading table names…');
+  const [tableNote, setTableNote] = useState('');
+  const [tablesLoading, setTablesLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -48,6 +50,9 @@ export function RefreshForm({
       })
       .catch(() => {
         if (active) setTableNote(unavailable);
+      })
+      .finally(() => {
+        if (active) setTablesLoading(false);
       });
     return () => {
       active = false;
@@ -221,6 +226,7 @@ export function RefreshForm({
           <p className="text-200 text-muted-foreground">
             With none added, the whole model is refreshed. {tableNote}
           </p>
+          {tablesLoading && <ProgressBar label="Loading table names" />}
           {form.objects.map((object, index) => (
             <div
               key={index}
@@ -320,7 +326,7 @@ export function RefreshForm({
           <div className="flex gap-200 max-sm:flex-col">
             <Button
               variant="primary"
-              disabled={sending}
+              busy={sending}
               onClick={() => void send()}
             >
               {sending ? 'Starting…' : 'Start refresh'}

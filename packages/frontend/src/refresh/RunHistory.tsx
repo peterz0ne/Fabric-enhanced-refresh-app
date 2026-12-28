@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getRayfinClient } from '@/lib/rayfin-client';
 import { cn } from '@/lib/utils';
 
+import { ProgressBar } from './Loading';
 import type { Target } from './ModelPicker';
 import { Button, Card, ErrorText } from './ui';
 
@@ -65,12 +66,20 @@ function StatusBadge({ text }: { text: string }) {
         aria-hidden
         className={cn(
           'icon-size-100',
-          text === 'In progress' && 'animate-spin'
+          text === 'In progress' && 'animate-spin motion-reduce:animate-none'
         )}
       />
       {text}
     </span>
   );
+}
+
+// "3 of 10" from the object statuses Power BI reports, when it reports any.
+function progressLabel(details: Details | null) {
+  const total = details?.objects.length ?? 0;
+  if (!total) return 'Refresh running';
+  const done = details!.objects.filter((o) => o.status === 'Completed').length;
+  return `Refresh running: ${done} of ${total} objects done`;
 }
 
 const when = (value: string) =>
@@ -91,9 +100,15 @@ export function RunHistory({
   const [error, setError] = useState('');
   const [tick, setTick] = useState(0);
   const [cancelling, setCancelling] = useState('');
+  const [opening, setOpening] = useState('');
+  const [progress, setProgress] = useState<Details | null>(null);
+  const [loaded, setLoaded] = useState('');
 
   const workspaceId = target.workspace.id;
   const datasetId = target.model.id;
+
+  const request = `${reload}-${tick}`;
+  const busy = loaded !== request;
 
   const refresh = useCallback(() => setTick((value) => value + 1), []);
 
@@ -112,6 +127,9 @@ export function RunHistory({
         if (!active) return;
         setError(failureText(failure));
         setRuns((current) => current ?? []);
+      })
+      .finally(() => {
+        if (active) setLoaded(`${reload}-${tick}`);
       });
     return () => {
       active = false;
@@ -126,7 +144,37 @@ export function RunHistory({
     return () => clearTimeout(timer);
   }, [anyRunning, runs, refresh]);
 
+  const running = runs?.find(
+    (run) => isRunning(run) && run.refreshType === 'ViaEnhancedApi'
+  );
+  const runningId = running?.requestId;
+
+  // Read the object statuses of the running refresh each time the list reloads.
+  useEffect(() => {
+    if (!runningId) return;
+    let active = true;
+    void getRayfinClient()
+      .then((client) =>
+        client.functions.getRefresh.invoke({
+          workspaceId,
+          datasetId,
+          requestId: runningId,
+        })
+      )
+      .then((result) => {
+        if (active && !result.error) {
+          setProgress({ requestId: runningId, ...result });
+        }
+      })
+      // The bar then shows no count; the list reports its own errors.
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [workspaceId, datasetId, runningId, runs]);
+
   async function showDetails(requestId: string) {
+    setOpening(requestId);
     setError('');
     try {
       const client = await getRayfinClient();
@@ -140,6 +188,7 @@ export function RunHistory({
     } catch (failure) {
       setError(failureText(failure));
     }
+    setOpening('');
   }
 
   async function cancel(requestId: string) {
@@ -162,17 +211,12 @@ export function RunHistory({
 
   return (
     <Card title="Run history">
-      <Button
-        className="inline-flex items-center gap-200 self-start"
-        onClick={refresh}
-      >
-        <RefreshCw aria-hidden className="icon-size-200" />
+      <Button className="self-start" busy={busy} onClick={refresh}>
+        {!busy && <RefreshCw aria-hidden className="icon-size-200" />}
         Reload
       </Button>
       <ErrorText>{error}</ErrorText>
-      {runs === null && (
-        <p className="text-300 text-muted-foreground">Loading history…</p>
-      )}
+      {runs === null && <ProgressBar label="Loading run history" />}
       {runs?.length === 0 && !error && (
         <p className="text-300 text-muted-foreground">No refreshes yet.</p>
       )}
@@ -189,12 +233,15 @@ export function RunHistory({
               </div>
               {run.refreshType === 'ViaEnhancedApi' && (
                 <div className="flex gap-200">
-                  <Button onClick={() => void showDetails(run.requestId)}>
+                  <Button
+                    busy={opening === run.requestId}
+                    onClick={() => void showDetails(run.requestId)}
+                  >
                     Details
                   </Button>
                   {isRunning(run) && (
                     <Button
-                      disabled={cancelling === run.requestId}
+                      busy={cancelling === run.requestId}
                       onClick={() => void cancel(run.requestId)}
                     >
                       Cancel run
@@ -203,6 +250,14 @@ export function RunHistory({
                 </div>
               )}
             </div>
+            {isRunning(run) && (
+              <ProgressBar
+                since={run.startTime}
+                label={progressLabel(
+                  progress?.requestId === run.requestId ? progress : null
+                )}
+              />
+            )}
             {details?.requestId === run.requestId && (
               <div className="rounded-xl bg-muted p-300 text-200">
                 <p>Status: {details.status || 'not reported'}</p>
