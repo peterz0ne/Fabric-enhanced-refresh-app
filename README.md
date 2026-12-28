@@ -84,6 +84,8 @@ Browser (React)  →  server-side functions  →  Power BI REST API
 - Refreshes run in Power BI, so closing the page does not stop them.
 - The app has no database. Run history comes from Power BI.
 
+![alt text](image.png)
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Built from a Microsoft Rayfin template.
