@@ -1,0 +1,391 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Bridged tokens — kept in `@theme static` so the CSS vars are always
+   emitted, not tree-shaken when no Tailwind utility consumes them.
+   Required because <VegaVisual> and <DataGrid> read these at runtime via
+   `useCssTheme()` and project them into a JS theme object (Vega's SVG output
+   cannot resolve `var()` references). */
+@theme static {
+  --color-brand: #0078d4; /* bar/area fills, button-like brand surfaces */
+  --color-brand-foreground: #0078d4; /* line/point marks, branded text & emphasis */
+  --color-hover: #f5f5f5; /* row/cell hover surface in DataGrid + visuals */
+}
+
+@theme {
+  /* Color tokens — light theme
+     Usage: bg-*, text-*, border-* (e.g. bg-primary text-primary-foreground)
+     Each token has a -foreground pair for text on that surface. */
+  --color-background: #f5f5f5; /* page background */
+  --color-foreground: #242424; /* default text */
+
+  --color-card: #ffffff; /* card surfaces */
+  --color-card-foreground: #242424;
+
+  --color-popover: #ffffff; /* popover/dropdown surfaces */
+  --color-popover-foreground: #242424;
+
+  --color-primary: #0078d4; /* primary actions & buttons */
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: #fafafa; /* secondary actions */
+  --color-secondary-foreground: #242424;
+
+  --color-muted: #f0f0f0; /* subtle backgrounds */
+  --color-muted-foreground: #616161; /* subdued text */
+
+  --color-accent: #f5f5f5; /* accent highlights */
+  --color-accent-foreground: #242424;
+
+  --color-input-accent: #616161; /* bottom edge of fields */
+
+  --color-highlight: #cde8fb; /* selected items; set per theme below */
+  --color-highlight-foreground: #00263d;
+
+  --color-destructive: #c50f1f; /* errors & destructive actions */
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: #e0e0e0; /* default border */
+  --color-input: #d1d1d1; /* input field borders */
+  --color-ring: #0078d4; /* focus rings */
+
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+  --radius-4xl: 24px;
+  --radius-5xl: 32px;
+  --radius-6xl: 40px;
+  --radius-full: 9999px;
+  --radius: 6px;
+
+  /* Spacing — 4px grid; use only these tokens, no interpolation. *-nudge = base − 2px.
+     Usage: p-*, m-*, gap-* (e.g. p-400 gap-300) */
+  --spacing-none: 0;
+  --spacing-100-nudge: 2px;
+  --spacing-100: 4px;
+  --spacing-200-nudge: 6px;
+  --spacing-200: 8px;
+  --spacing-300-nudge: 10px;
+  --spacing-300: 12px;
+  --spacing-400: 16px;
+  --spacing-500: 20px;
+  --spacing-600: 24px;
+  --spacing-700: 28px;
+  --spacing-800: 32px;
+
+  /* Font Sizes — 100-based scale 
+     Usage: text-* (e.g. text-300, text-hero-900) */
+  --text-100: 10px;
+  --text-200: 12px;
+  --text-300: 14px;
+  --text-400: 16px;
+  --text-500: 20px;
+  --text-600: 24px;
+  --text-hero-700: 28px;
+  --text-hero-800: 32px;
+  --text-hero-900: 40px;
+  --text-hero-1000: 68px;
+
+  /* Line Heights — paired with font sizes
+     Usage: leading-* (e.g. leading-300) */
+  --leading-100: 14px;
+  --leading-200: 16px;
+  --leading-300: 20px;
+  --leading-400: 22px;
+  --leading-500: 28px;
+  --leading-600: 32px;
+  --leading-hero-700: 36px;
+  --leading-hero-800: 40px;
+  --leading-hero-900: 52px;
+  --leading-hero-1000: 92px;
+
+  /* Font Weights
+     Usage: font-* (e.g. font-semibold) */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Font Families
+     Usage: font-* (e.g. font-heading, font-base) */
+  --font-heading:
+    'Segoe UI', 'Segoe UI Web (West European)',
+    /* headings, titles, display text */ -apple-system, BlinkMacSystemFont,
+    Roboto, 'Helvetica Neue', sans-serif;
+  --font-base:
+    'Segoe UI', 'Segoe UI Web (West European)',
+    /* body text, labels, UI controls */ -apple-system, BlinkMacSystemFont,
+    Roboto, 'Helvetica Neue', sans-serif;
+  --font-monospace:
+    Consolas, 'Courier New', Courier, monospace; /* code, pre-formatted text */
+  --font-numeric:
+    Bahnschrift, 'Segoe UI',
+    /* KPI values, numeric displays */ 'Segoe UI Web (West European)',
+    -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+
+  /* Icon Sizes — 100-based scale
+     Usage: icon-size-* custom utility (e.g. icon-size-200) */
+  --icon-size-100: 12px;
+  --icon-size-200: 16px;
+  --icon-size-300: 20px;
+  --icon-size-400: 24px;
+  --icon-size-500: 28px;
+  --icon-size-600: 32px;
+  --icon-size-700: 48px;
+}
+
+@utility icon-size-* {
+  width: --value(--icon-size-*);
+  height: --value(--icon-size-*);
+}
+
+@layer base {
+  .dark {
+    /* Color tokens — dark theme */
+    --color-background: #1f1f1f;
+    --color-foreground: #ffffff;
+
+    --color-card: #292929;
+    --color-card-foreground: #ffffff;
+
+    --color-popover: #292929;
+    --color-popover-foreground: #ffffff;
+
+    --color-primary: #0078d4;
+    --color-primary-foreground: #ffffff;
+
+    --color-secondary: #1f1f1f;
+    --color-secondary-foreground: #ffffff;
+
+    --color-muted: #141414;
+    --color-muted-foreground: #adadad;
+
+    --color-accent: #3d3d3d;
+    --color-accent-foreground: #ffffff;
+
+    --color-input-accent: #adadad;
+
+    --color-destructive: #f1707b;
+    --color-destructive-foreground: #ffffff;
+
+    --color-border: #525252;
+    --color-input: #525252;
+    --color-ring: #86a6e8;
+
+    --color-brand: #0078d4;
+    --color-brand-foreground: #86a6e8;
+    --color-hover: #3d3d3d;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-base);
+    color-scheme: light;
+  }
+
+  .dark body {
+    color-scheme: dark;
+  }
+}
+
+input[type='checkbox'] {
+  accent-color: var(--color-primary);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Colour themes. These rules are outside any layer, so they win over the
+   tokens above. To add a theme, add a block here and an entry in
+   lib/colorTheme.ts. */
+:root,
+[data-color-theme='windows'] {
+  --theme-button: #0078d4;
+  --theme-on-button: #ffffff;
+  --theme-line: #60cdff;
+  --theme-link: #005fb8;
+  --theme-soft: #cde8fb;
+  --theme-on-soft: #00263d;
+  --theme-dark-button: #0078d4;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #60cdff;
+  --theme-dark-soft: #0f4a6e;
+}
+[data-color-theme='ocean'] {
+  --theme-button: #0b6aa8;
+  --theme-on-button: #ffffff;
+  --theme-line: #3fbcd1;
+  --theme-link: #0b6aa8;
+  --theme-soft: #d8f2f6;
+  --theme-on-soft: #06333c;
+  --theme-dark-button: #0b6aa8;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #6fd0e0;
+  --theme-dark-soft: #135463;
+}
+[data-color-theme='midnight'] {
+  --theme-button: #1d2b4f;
+  --theme-on-button: #ffffff;
+  --theme-line: #38bdf8;
+  --theme-link: #1d2b4f;
+  --theme-soft: #ddf3fe;
+  --theme-on-soft: #082f49;
+  --theme-dark-button: #38bdf8;
+  --theme-on-dark-button: #082f49;
+  --theme-dark-link: #7dd8f5;
+  --theme-dark-soft: #155075;
+}
+[data-color-theme='iris'] {
+  --theme-button: #5458c9;
+  --theme-on-button: #ffffff;
+  --theme-line: #8f93f0;
+  --theme-link: #4548b5;
+  --theme-soft: #e9eafd;
+  --theme-on-soft: #1b1d5c;
+  --theme-dark-button: #5458c9;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #b3b5f5;
+  --theme-dark-soft: #3a3d86;
+}
+[data-color-theme='green'] {
+  --theme-button: #107c41;
+  --theme-on-button: #ffffff;
+  --theme-line: #3fc380;
+  --theme-link: #0e6b38;
+  --theme-soft: #dcf5e7;
+  --theme-on-soft: #063a1f;
+  --theme-dark-button: #107c41;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #6fdca0;
+  --theme-dark-soft: #17573a;
+}
+[data-color-theme='red'] {
+  --theme-button: #b4233a;
+  --theme-on-button: #ffffff;
+  --theme-line: #ef6b7d;
+  --theme-link: #a31f34;
+  --theme-soft: #fde4e8;
+  --theme-on-soft: #4a0913;
+  --theme-dark-button: #b4233a;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #ff9dab;
+  --theme-dark-soft: #7a2233;
+}
+[data-color-theme='yellow'] {
+  --theme-button: #f2b900;
+  --theme-on-button: #2b2000;
+  --theme-line: #e0a800;
+  --theme-link: #7a5b00;
+  --theme-soft: #fff3cc;
+  --theme-on-soft: #3d2c00;
+  --theme-dark-button: #f2b900;
+  --theme-on-dark-button: #2b2000;
+  --theme-dark-link: #ffd45c;
+  --theme-dark-soft: #5c4600;
+}
+
+[data-color-theme='teal'] {
+  --theme-button: #0b6a75;
+  --theme-on-button: #ffffff;
+  --theme-line: #4ccfb4;
+  --theme-link: #0b6a75;
+  --theme-soft: #d5f3ec;
+  --theme-on-soft: #06332b;
+  --theme-dark-button: #0b6a75;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #5eddc4;
+  --theme-dark-soft: #14504a;
+}
+[data-color-theme='forest'] {
+  --theme-button: #2f5d3a;
+  --theme-on-button: #ffffff;
+  --theme-line: #8cbf7a;
+  --theme-link: #2f5d3a;
+  --theme-soft: #e6f2de;
+  --theme-on-soft: #1c3514;
+  --theme-dark-button: #2f5d3a;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #a9d79a;
+  --theme-dark-soft: #2f4a2a;
+}
+[data-color-theme='plum'] {
+  --theme-button: #7b2d6e;
+  --theme-on-button: #ffffff;
+  --theme-line: #e58ac8;
+  --theme-link: #7b2d6e;
+  --theme-soft: #fbe6f4;
+  --theme-on-soft: #4a0f3f;
+  --theme-dark-button: #7b2d6e;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #f0a8da;
+  --theme-dark-soft: #5e2753;
+}
+[data-color-theme='terracotta'] {
+  --theme-button: #a8492a;
+  --theme-on-button: #ffffff;
+  --theme-line: #f0a27c;
+  --theme-link: #973f22;
+  --theme-soft: #fce9df;
+  --theme-on-soft: #4a1d0c;
+  --theme-dark-button: #a8492a;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #f7b596;
+  --theme-dark-soft: #6e3320;
+}
+[data-color-theme='mocha'] {
+  --theme-button: #6b4a39;
+  --theme-on-button: #ffffff;
+  --theme-line: #c9a78a;
+  --theme-link: #6b4a39;
+  --theme-soft: #f3e9e1;
+  --theme-on-soft: #3a2619;
+  --theme-dark-button: #6b4a39;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #ddc0a6;
+  --theme-dark-soft: #55402f;
+}
+[data-color-theme='graphite'] {
+  --theme-button: #374151;
+  --theme-on-button: #ffffff;
+  --theme-line: #9ca3af;
+  --theme-link: #374151;
+  --theme-soft: #e8eaee;
+  --theme-on-soft: #1f2937;
+  --theme-dark-button: #374151;
+  --theme-on-dark-button: #ffffff;
+  --theme-dark-link: #c3cad5;
+  --theme-dark-soft: #4b5563;
+}
+
+:root {
+  --color-primary: var(--theme-button);
+  --color-primary-foreground: var(--theme-on-button);
+  --color-brand: var(--theme-line);
+  --color-brand-foreground: var(--theme-link);
+  --color-ring: var(--theme-button);
+  --color-highlight: var(--theme-soft);
+  --color-highlight-foreground: var(--theme-on-soft);
+}
+
+:root.dark {
+  --color-primary: var(--theme-dark-button);
+  --color-primary-foreground: var(--theme-on-dark-button);
+  --color-brand-foreground: var(--theme-dark-link);
+  --color-ring: var(--theme-dark-link);
+  --color-highlight: var(--theme-dark-soft);
+  --color-highlight-foreground: #ffffff;
+}
